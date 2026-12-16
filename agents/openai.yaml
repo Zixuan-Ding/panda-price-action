@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Panda Price Action contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+interface:
+  display_name: "Panda Price Action · 熊猫价格行为"
+  short_description: "独立复盘市场结构、动能与七套策略，检查信号和模拟成交时序"
+  default_prompt: "用 $panda-price-action 复盘当前截点，选主路径，给出反例、失效条件和最早可能确认的时刻。"

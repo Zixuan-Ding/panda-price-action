@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Panda Price Action contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+* text=auto eol=lf
+LICENSE -text
+LICENSE-DOCS -text whitespace=-blank-at-eof

@@ -1,0 +1,7 @@
+{
+  "model":"M1", "path":"SB", "through":36, "deadline":42,
+  "context":{"母趋势初中段":true, "防守完整":true, "单段回调":true, "关键区域":true},
+  "steps":[["贴近EMA20",30],["顺势信号",31],["首次顺向越界",32],["逆向重试失败",34],["再次顺向越界",36]],
+  "invalid":{"母段破坏":false,"回调转多段":false},
+  "net_space":false, "eligible":true, "conflict":false
+}

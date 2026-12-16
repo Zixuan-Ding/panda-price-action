@@ -1,0 +1,8 @@
+{
+  "through": 18,
+  "records": [
+    {"id":"A","event":3,"known":5,"decision":6,"fill":7,"status":"filled","basis":"A local high needs two later bars.","reason":"Synthetic next-bar fill for a timing check."},
+    {"id":"B","event":9,"known":10,"decision":10,"fill":null,"status":"skipped","basis":"The range was visible by bar ten.","reason":"The planned observation window was too short."},
+    {"id":"C","event":18,"known":null,"decision":null,"fill":null,"status":"pending","basis":"The most recent low is provisional.","reason":"Two later bars are unavailable."}
+  ]
+}

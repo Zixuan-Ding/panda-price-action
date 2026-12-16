@@ -1,0 +1,12 @@
+{
+  "segment": [40, 85],
+  "observed_through": 85,
+  "large_majority": true,
+  "aligned_majority": true,
+  "pullbacks": 3,
+  "complex_count": 1,
+  "open_fvg": 2,
+  "open_gaps": 0,
+  "overlap": "minimal",
+  "in_range_250": true
+}
