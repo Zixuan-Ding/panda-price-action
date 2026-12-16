@@ -1,22 +1,52 @@
-# Panda Price Action · 熊猫价格行为研究
-
 <!-- SPDX-FileCopyrightText: 2026 Panda Price Action contributors -->
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-**独立、非官方的中文 Codex Skill**，用于把逐 K 复盘里的观察、假设和可验证条件分开。原理和示例可直接阅读。四个离线工具只用 Python 标准库。无需课程库、账号、行情服务或 API 密钥。
+![Panda Price Action](assets/banner.svg)
 
-版本 **0.1.0** ｜ 7 套策略 · 1 个跨周期执行框架 · 28 条可检查路径
+<p align="center"><b>English</b>　 /　 <a href="README.zh-CN.md">简体中文</a></p>
 
-[软件 AGPL-3.0-only](LICENSE) · [文档 CC BY-SA 4.0](LICENSE-DOCS) · [署名与分区](NOTICE.md) · [品牌使用](TRADEMARK.md) · [安全与隐私](SECURITY.md)
+<p align="center"><strong>Review a chart one candle at a time. Separate what you saw from what you assumed, then check the idea against the evidence available at that bar.</strong></p>
 
-## 一分钟看懂
+<p align="center"><sub>Chinese Codex skill　·　v0.1.0　·　Python 3.10+　·　AGPL-3.0-only / CC BY-SA 4.0</sub></p>
 
-一段上升趋势回调后出现两次向上尝试。第二次确认时价格已从 99 走到 103，最近压力仍是 104，防守位仍是 96。若每个退出情形都要付出 0.2 的成本，原先设想的净空间比 1.5 只剩约 0.11。形态可以成立，计划仍应按原门槛跳过。[完整案例](knowledge/cases.md)
+## Why skip a valid setup?
 
-在此目录运行以下命令，第一条用合成标注复查同类问题。建议 Python 3.10+，Windows 可用 py -3。
+In the sample, the second attempt confirms at bar 36. The reference price is now 103 instead of the planned 99. Resistance is still at 104 and the protective level is 96. After a cost of 0.2 on either exit, the ratio falls from 1.5 to **0.11**. The pattern holds, but the remaining room falls short of the original requirement.
+
+![Bar 30 to 36](assets/workflow.svg)
+
+## Run the example
+
+Download and extract [v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0). From the project root, run the following command with Python 3.10 or later (recommended). On Windows, try `py -3`. All four tools use the standard library and work offline. No account or API key is required.
 
 ```sh
 python3 scripts/review.py check assets/case.json
+```
+
+The sample encodes the room check as a manual annotation. The checker reads that flag and returns the following fields in Chinese.
+
+```text
+"截止": 36,
+…
+"状态": "跳过",
+"说明": "到最近阻碍的净空间不足"
+```
+
+**Result** — Skip at bar 36. See the [worked example](knowledge/cases.md) and [input guide](scripts/usage.md). The skill, reference material and tool output are primarily in Chinese.
+
+## Four offline tools
+
+| Tool | What to check |
+|---|---|
+| `review.py` | Compare manual annotations with a rule path |
+| `bars.py` | Inspect candles within a price range |
+| `momentum.py` | Read the score alongside the market context |
+| `check_replay.py` | Check when each observation became available |
+
+<details>
+<summary>More commands and tests</summary>
+
+```sh
 python3 scripts/review.py show M3
 python3 scripts/review.py find 二次尝试
 python3 scripts/bars.py assets/bars.csv --bounds 40 50
@@ -25,58 +55,63 @@ python3 scripts/check_replay.py assets/replay.json
 python3 -I -B -m unittest discover -s tests -q
 ```
 
-第一条应返回“跳过”，动能示例得 8 分但处于区间。时间检查通过只代表三条记录自洽。详见[填写自己的复盘记录](scripts/usage.md)。
+The momentum sample scores 8 in a range. Passing the replay check only confirms internal consistency across three records.
 
-## 从候选版升级
+</details>
 
-- [下载 v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0) 的 ZIP 和同名校验文件，在下载目录执行 `shasum -a 256 -c panda-price-action-0.1.0.zip.sha256`，确认通过后解压。
-- M4 新增失效条件。用 `python3 scripts/review.py template M4 回试` 或 `python3 scripts/review.py template M4 直接` 重新生成模板，按[手册](scripts/usage.md)迁移。保留原记录与版本，避免覆盖旧结论。
-- M3 再确认只接受下一根。若剩余时间不足以完成所有步骤，检查器会提前判为到期。见[跨策略案例](knowledge/cases.md)。
+## Use it in Codex
 
-## 安装和使用
+Place the folder containing [SKILL.md](SKILL.md) at `~/.codex/skills/panda-price-action/`. Keep the subdirectories intact and avoid nesting a second copy. Compare any local changes before replacing an installation. You can also read the material or run the scripts independently.
 
-将包含 [SKILL.md](SKILL.md) 的目录命名为 `panda-price-action`，放入 Codex 的个人技能目录，例如 `~/.codex/skills/panda-price-action/`。保持子目录完整。若 ZIP 解压后已有同名外层文件夹，无需再套一层。已有同名安装时先比对本地修改。也可直接阅读文档或单独运行命令，不需要安装软件包。
+> Use $panda-price-action to review this chart up to the marker. Identify the parent trend, pullback and protective level. Compare M5 with M6. What would invalidate your reading?
 
-示例请求
+> Use $panda-price-action to review a range reclaim. Distinguish a wick from a quick reclaim or a failed retest. When could you first tell? Leave missing account details unknown.
 
-> 用 $panda-price-action 复盘这张图。只看到右侧标记为止。分别说清母趋势、调整段和防守位。比较 M5 与 M6，哪条证据会使当前判断作废？
+## Seven strategies, one framework and 28 paths
 
-> 用 $panda-price-action 检查一次区间收回。先说是影线、快速回收还是回试失守，再说明第一次可以知道的时间。没有账户信息时保留未知。
-
-## 策略导航
-
-|研究问题|规则|路径数|
+| Module | Question | Paths |
 |---|---|---:|
-|单段回调后，第一次还是再一次尝试|[M1 简单回调](strategies/M1.md)|3|
-|多段调整后，边缘反转还是向外延续|[M2 复杂回调](strategies/M2.md)|3|
-|水平平衡被试探，何时能说回到区间|[M3 区间假破](strategies/M3.md)|6|
-|顺势整理突破，是否等到回试|[M4 水平突破](strategies/M4.md)|2|
-|反转的是局部调整吗|[M5 顺势楔形](strategies/M5.md)|3|
-|母趋势本身是否出现末段证据|[M6 逆势楔形](strategies/M6.md)|3|
-|同级二次测试如何确认|[M7 双底与镜像](strategies/M7.md)|4|
-|选哪个周期、哪种确认与保护|[M8 执行框架](strategies/M8.md)|4|
+| [M1 · Simple pullback](strategies/M1.md) | First attempt or retry? | 3 |
+| [M2 · Complex pullback](strategies/M2.md) | Reversal at the edge or continuation? | 3 |
+| [M3 · Failed breakout](strategies/M3.md) | When is a return to the range confirmed? | 6 |
+| [M4 · Horizontal breakout](strategies/M4.md) | Wait for a retest? | 2 |
+| [M5 · With-trend wedge](strategies/M5.md) | Is the correction reversing? | 3 |
+| [M6 · Countertrend wedge](strategies/M6.md) | Is the parent trend ending? | 3 |
+| [M7 · Double bottom and mirror](strategies/M7.md) | What confirms a second test? | 4 |
+| [M8 · Execution framework](strategies/M8.md) | Which timeframe, confirmation and protection fit? | 4 |
 
-## 随包知识与验证
+## Reference library
 
-- **读图**　[市场结构和趋势生命周期](knowledge/structure.md) · [蜡烛、通道相关形态与突破](knowledge/patterns.md) · [动能评分、均线、MACD 和布林带](knowledge/momentum.md)
-- **对照**　[SMC、ICT 与威科夫量价](knowledge/flow.md) · [缠论、波浪、谐波](knowledge/alternative.md) · [执行、风险与交易心理](knowledge/management.md)
-- **研究**　[三组对照实验与失败代理](backtesting/comparisons.md) · [历史验证与账户约束](backtesting/protocol.md)
+- **Charts** · [Structure](knowledge/structure.md) · [Patterns](knowledge/patterns.md) · [Momentum](knowledge/momentum.md)
+- **Comparisons** · [SMC, ICT and Wyckoff](knowledge/flow.md) · [Alternative frameworks](knowledge/alternative.md) · [Risk and psychology](knowledge/management.md)
+- **Research** · [Controlled comparisons](backtesting/comparisons.md) · [Historical validation](backtesting/protocol.md)
 
-## 方法边界与项目声明
+<details>
+<summary>Upgrading from a release candidate</summary>
 
-这是以个人研读和价格行为研究为基础的独立实现。名称不表示与任何讲师、课程机构、交易平台或品牌存在隶属、授权或背书关系。内容采用重新组织的研究说明、独立程序和合成数据，不附原课程、字幕、截图或第三方指标源码。文中术语用于识别分析框架，不声明拥有基础交易方法。
+Download the [release ZIP and checksum](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0). Run `shasum -a 256 -c panda-price-action-0.1.0.zip.sha256` before extracting.
 
-Markdown 保留需要结合图表判断的分支。策略检查读取人工标注，使用文档中的确定性代理，无法替人判断全部市场背景。程序不连接交易所，不提交订单，不提供完整账户回测引擎或收益承诺。示例仅用于研究和测试。
+M4 adds invalidation conditions. Regenerate templates with `python3 scripts/review.py template M4 回试` or `python3 scripts/review.py template M4 直接`. Follow the [migration guide](scripts/usage.md) and keep versioned originals. M3 only accepts reconfirmation on the next bar. The checker can expire a path early if the remaining steps no longer fit the deadline. See [cases](knowledge/cases.md).
 
-## 许可与复用
+</details>
 
-© 2026 Panda Price Action contributors。本项目按文件用途分别授权，每个文件依所属分区适用对应的许可。两区均允许在遵守条款的前提下商用。
+## Scope and limitations
 
-|内容|适用许可|
+This independent, unofficial research project has no affiliation with or endorsement from instructors, course providers, platforms or brands. It uses original explanations, independent code and synthetic data. It includes no course materials, subtitles, screenshots or third-party indicator source code.
+
+The checks use deterministic rules and manual annotations. Chart context still requires judgment. The tools do not connect to exchanges, place orders, provide full account backtests or promise returns. Examples are for research and testing only.
+
+## Licensing and reuse
+
+© 2026 Panda Price Action contributors. Each file belongs to one partition. Both allow commercial use subject to their terms.
+
+| Material | License |
 |---|---|
-|技能指令、Python 工具、测试、配置、合成输入和 [M1](rules/M1.json) 至 [M8](rules/M8.json) 的机器规则|[GNU AGPL 第 3 版，仅此版本](LICENSE)|
-|README、知识章节、策略说明、研究协议、工具手册和项目说明文字|[CC BY-SA 4.0 国际版](LICENSE-DOCS)|
+| Skill instructions, Python, tests, configuration, synthetic inputs and [M1](rules/M1.json) through [M8](rules/M8.json) rules | [AGPL-3.0-only](LICENSE) |
+| README, research notes, strategy explanations, protocols and manuals | [CC BY-SA 4.0](LICENSE-DOCS) |
 
-例如，[M3 的解释](strategies/M3.md)可以按文档许可改编，[M3 的程序规则](rules/M3.json)按软件许可提供。修改后通过网络向用户提供程序交互时，留意 AGPL 第 13 条。分享文档时保留署名、许可与修改说明。详见 [NOTICE.md](NOTICE.md) 中的文件范围和可复制示例。
+Compare the [M3 explanation](strategies/M3.md) with its [machine rules](rules/M3.json). See AGPL section 13 for modified software offered over a network. Retain attribution, license and change notices when sharing documentation. See [attribution](NOTICE.md), [brand guidance](TRADEMARK.md) and [security](SECURITY.md). No exclusive rights are claimed over general methods, mathematical relationships or third-party brands.
 
-本项目不主张对通用价格行为方法、数学关系或第三方品牌的排他权利。介绍自己的分支时，请清楚区分来源与维护者，见[品牌使用说明](TRADEMARK.md)。
+---
+
+<p align="center"><a href="https://github.com/Zixuan-Ding"><img src="assets/footer.svg" alt="Voidling" width="100%"></a></p>
