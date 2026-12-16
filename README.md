@@ -5,9 +5,9 @@
 
 **独立、非官方的中文 Codex Skill**，用于把逐 K 复盘里的观察、假设和可验证条件分开。原理和示例可直接阅读。四个离线工具只用 Python 标准库。无需课程库、账号、行情服务或 API 密钥。
 
-版本 **0.1.0-rc.2** ｜ 7 套策略 · 1 个跨周期执行框架 · 28 条可检查路径
+版本 **0.1.0** ｜ 7 套策略 · 1 个跨周期执行框架 · 28 条可检查路径
 
-[软件 AGPL-3.0-only](LICENSE) · [文档 CC BY-SA 4.0](LICENSE-DOCS) · [署名与分区](NOTICE.md) · [品牌使用](TRADEMARK.md)
+[软件 AGPL-3.0-only](LICENSE) · [文档 CC BY-SA 4.0](LICENSE-DOCS) · [署名与分区](NOTICE.md) · [品牌使用](TRADEMARK.md) · [安全与隐私](SECURITY.md)
 
 ## 一分钟看懂
 
@@ -26,6 +26,12 @@ python3 -I -B -m unittest discover -s tests -q
 ```
 
 第一条应返回“跳过”，动能示例得 8 分但处于区间。时间检查通过只代表三条记录自洽。详见[填写自己的复盘记录](scripts/usage.md)。
+
+## 从候选版升级
+
+- [下载 v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0) 的 ZIP 和同名校验文件，在下载目录执行 `shasum -a 256 -c panda-price-action-0.1.0.zip.sha256`，确认通过后解压。
+- M4 新增失效条件。用 `python3 scripts/review.py template M4 回试` 或 `python3 scripts/review.py template M4 直接` 重新生成模板，按[手册](scripts/usage.md)迁移。保留原记录与版本，避免覆盖旧结论。
+- M3 再确认只接受下一根。若剩余时间不足以完成所有步骤，检查器会提前判为到期。见[跨策略案例](knowledge/cases.md)。
 
 ## 安装和使用
 

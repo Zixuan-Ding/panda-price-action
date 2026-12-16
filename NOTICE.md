@@ -6,7 +6,7 @@
 - **项目名称**　Panda Price Action（熊猫价格行为研究）
 - **署名**　Panda Price Action contributors
 - **版权声明**　Copyright © 2026 Panda Price Action contributors
-- **当前发行**　0.1.0-rc.2 · 2026-12-16
+- **当前发行**　0.1.0 · 2026-12-17
 
 本项目对有权授权的原创内容按文件用途分别授权。署名采用项目贡献者的集体称谓，各贡献者依法享有的权利由其保留。以下说明便于使用，具体条款以两份随包许可全文为准。不同许可分别适用于各自材料，不能任选一种用于整个项目。
 
@@ -27,7 +27,7 @@
 
 适用 **CC-BY-SA-4.0**，即知识共享署名—相同方式共享 4.0 国际版。见[随包全文](LICENSE-DOCS)或 [Creative Commons 法律文本](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)。
 
-- `README.md`、`NOTICE.md`、`TRADEMARK.md` 的项目原创说明文字。
+- `README.md`、`NOTICE.md`、`TRADEMARK.md`、`SECURITY.md` 的项目原创说明文字。
 - `knowledge/*.md`、`strategies/*.md`、`backtesting/*.md` 及 `scripts/usage.md`。
 
 对外分享时以适合媒介的方式保留已提供的创作者标识、版权和许可声明、免责信息、修改记录及合理可行的原材料链接。提供许可文本或链接。修改过的材料还应注明改动。分享改编作品时使用符合第 3(b) 条的相同要素许可或兼容许可。不得附加限制获许权利的法律条款或有效技术措施。
@@ -36,7 +36,7 @@
 
 **引用完整文档章节**。下面以未改动的离线副本为例。在线发布时，若已经提供对应来源网址，应在合理可行时保留原文链接。
 
-> 《Panda Price Action · 熊猫价格行为研究》之《M3 · 水平区间内的假突破》，© 2026 Panda Price Action contributors。来源为 0.1.0-rc.2 版 strategies/M3.md。原文未改动。按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享，按现状提供，无担保。
+> 《Panda Price Action · 熊猫价格行为研究》之《M3 · 水平区间内的假突破》，© 2026 Panda Price Action contributors。来源为 0.1.0 版 strategies/M3.md。原文未改动。按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享，按现状提供，无担保。
 
 **改编文档**。保留上面的来源与署名，将“原文未改动”替换为真实改动说明，例如“调整了示例数值并新增一张示意图”。注明改编者与改编许可，同时保留先前已提供的修改记录。
 

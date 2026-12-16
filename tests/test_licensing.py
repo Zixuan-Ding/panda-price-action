@@ -22,7 +22,7 @@ class LicenseCoverage(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(), expected, name)
 
     def test_partition(self):
-        files = [ROOT/name for name in ("SKILL.md", "README.md", "NOTICE.md", "TRADEMARK.md",
+        files = [ROOT/name for name in ("SKILL.md", "README.md", "NOTICE.md", "TRADEMARK.md", "SECURITY.md",
                                         ".gitignore", ".gitattributes", "agents/openai.yaml")]
         for directory in ("knowledge", "backtesting", "strategies", "scripts", "tests"):
             files.extend((ROOT/directory).glob("*.md"))

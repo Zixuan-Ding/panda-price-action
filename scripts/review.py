@@ -90,23 +90,20 @@ def review(case):
         return finish("背景不符", "改判须建立新记录")
     if case["conflict"]:
         return finish("歧义", "无法确认先后或证据冲突")
-    # Cases are open observations at the cutoff. The final bar is inclusive.
-    if cut > end or (cut == end and remaining):
-        return finish("到期", "未在有效窗口形成完整候选")
-    if model == "M3" and branch == "快速回归" and steps:
-        delta = (cut if remaining else last) - steps[0][1]
-        if not remaining and delta == 0:
-            return finish("歧义", "同根回收须另看影线路径")
-        if delta > 2 or (remaining and delta == 2):
-            return finish("到期", "已超出两根快速回归观察窗")
-    if model == "M1" and branch == "SB" and len(steps) >= 3:
-        first = steps[2][1]
-        if len({t for _, t in steps[2:]}) < len(steps[2:]):
-            return finish("歧义", "首次、逆向重试、再次越界需分属不同 K 线")
-        if (cut if remaining else last) - first + len(remaining) > 4:
-            return finish("到期", "超过本代理的四根重试窗口")
     if any(a[1] == b[1] for a, b in zip(steps, steps[1:])):
         return finish("歧义", "严格代理不推断同根内多个步骤的先后")
+    # The deadline is inclusive. Each missing step needs its own future bar.
+    if cut + len(remaining) > end:
+        return finish("到期", "有效窗口不足以完成路径或已过截止根")
+    earliest_finish = cut + len(remaining) if remaining else last
+    if model == "M3" and steps:
+        if branch == "再确认" and earliest_finish > steps[0][1] + 1:
+            return finish("到期", "影线收回后的下一根未确认")
+        if branch == "快速回归" and earliest_finish > steps[0][1] + 2:
+            return finish("到期", "已超出两根快速回归观察窗")
+    if model == "M1" and branch == "SB" and len(steps) >= 3:
+        if earliest_finish > steps[2][1] + 4:
+            return finish("到期", "超过本代理的四根重试窗口")
     if case["net_space"] is False:
         return finish("跳过", "到最近阻碍的净空间不足")
     if case["eligible"] is False:

@@ -19,6 +19,11 @@ class Chronology(unittest.TestCase):
         self.data["records"][0].update(changes)
         return check(self.data)
 
+    def test_last_visible_bar(self):
+        self.assertFalse(self.modify(event=17, known=17, decision=17, fill=18))
+        self.assertTrue(self.modify(status="pending", decision=None, fill=None, known=19))
+        self.assertFalse(self.modify(known=18))
+
     def test_example(self):
         self.assertEqual(check(self.data), [])
 

@@ -10,6 +10,13 @@ import json
 from pathlib import Path
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("JSON 字段重复")
+    return fields
+
+
 def assess(*, segment, observed_through, large_majority, aligned_majority,
            pullbacks, complex_count, open_fvg, open_gaps, overlap, in_range_250):
     """Bar numbers refer to one increasing, zero-based series. Null means unclear."""
@@ -54,7 +61,8 @@ if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        data = json.loads(args.annotation.read_text(encoding="utf-8-sig"))
+        data = json.loads(args.annotation.read_text(encoding="utf-8-sig"),
+                          object_pairs_hook=unique_fields)
         print(json.dumps(assess(**data), ensure_ascii=False, indent=2))
     except (OSError, ValueError, TypeError, RecursionError) as exc:
         parser.error(str(exc))

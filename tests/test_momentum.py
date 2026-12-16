@@ -7,13 +7,18 @@ import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from momentum import assess
+from momentum import assess, unique_fields
 
 
 class Review(unittest.TestCase):
     def run_case(self, **changes):
         d = json.loads((Path(__file__).resolve().parents[1]/'assets/momentum.json').read_text(encoding='utf8'))
         return assess(**(d | changes))
+
+    def test_duplicate_cutoff(self):
+        with self.assertRaises(ValueError):
+            json.loads('{"observed_through": 0, "observed_through": 85}',
+                       object_pairs_hook=unique_fields)
 
     def test_context(self):
         d = self.run_case()

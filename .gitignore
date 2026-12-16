@@ -32,3 +32,22 @@ __pycache__/
 private/
 local/
 output/
+# Personal research, editor settings and local exports
+.idea/
+.vscode/
+.codex/
+*.ipynb
+*.parquet
+*.db
+*.tsv
+*.jsonl
+*.p12
+*.pfx
+*.srt
+*.vtt
+*.mov
+*.webp
+*.docx
+*.tar*
+*.7z
+*.rar

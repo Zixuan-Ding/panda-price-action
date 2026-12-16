@@ -47,6 +47,75 @@ class Routing(unittest.TestCase):
                 count += 1
         self.assertEqual(count, 28)
 
+    def test_all_paths_at_deadline(self):
+        for model in MODELS:
+            for branch in rules(model)["路径"]:
+                with self.subTest(model=model, branch=branch):
+                    case = ready(model, branch)
+                    case["deadline"] = case["through"]
+                    self.assertEqual(review(case)["状态"], "候选")
+                    case["steps"].pop()
+                    self.assertEqual(review(case)["状态"], "到期")
+                    case["conflict"] = True
+                    self.assertEqual(review(case)["状态"], "歧义")
+
+    def test_all_paths_need_distinct_bars(self):
+        for model in MODELS:
+            for branch, steps in rules(model)["路径"].items():
+                if len(steps) < 2:
+                    continue
+                with self.subTest(model=model, branch=branch):
+                    case = ready(model, branch)
+                    case["steps"][-2][1] = 10
+                    case["deadline"] = 9
+                    self.assertEqual(review(case)["状态"], "歧义")
+                    case.update(steps=[], deadline=10 + len(steps) - 1)
+                    self.assertEqual(review(case)["状态"], "到期")
+                    case["deadline"] += 1
+                    self.assertEqual(review(case)["状态"], "等待")
+
+    def test_next_bar_confirmation(self):
+        case = ready("M3", "再确认")
+        case["through"] = 11
+        self.assertEqual(review(case)["状态"], "候选")
+        case["steps"][-1][1] = 11
+        self.assertEqual(review(case)["状态"], "到期")
+        case["steps"].pop()
+        case["through"] = 10
+        self.assertEqual(review(case)["状态"], "到期")
+        case["through"] = 9
+        self.assertEqual(review(case)["状态"], "等待")
+
+    def test_failed_break_does_not_establish_range(self):
+        continuation = ready("M4", "回试")
+        continuation["steps"] = [["外侧收盘", 9]]
+        continuation["invalid"]["回试等待中快速回归"] = True
+        self.assertEqual(review(continuation)["状态"], "作废")
+        reversal = ready("M3", "快速回归")
+        reversal["context"]["双边各两次验证"] = None
+        self.assertEqual(review(reversal)["状态"], "待核实")
+        reversal["context"]["双边各两次验证"] = True
+        self.assertEqual(review(reversal)["状态"], "候选")
+
+    def test_retry_window_needs_two_remaining_bars(self):
+        case = ready("M1", "SB")
+        case["steps"] = case["steps"][:3]
+        self.assertEqual(review(case)["状态"], "等待")
+        case["through"] += 1
+        self.assertEqual(review(case)["状态"], "到期")
+
+    def test_m4_migration(self):
+        key = "回试等待中快速回归"
+        for branch in ("直接", "回试"):
+            case = ready("M4", branch)
+            del case["invalid"][key]
+            with self.assertRaises(ValueError):
+                review(case)
+            case["invalid"][key] = None
+            self.assertEqual(review(case)["状态"], "待核实")
+            case["invalid"][key] = False
+            self.assertEqual(review(case)["状态"], "候选")
+
     def test_late_break(self):
         case = ready("M3", "快速回归")
         case["steps"][0][1] = 8
