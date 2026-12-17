@@ -4,7 +4,9 @@
 """Offline, annotated case review. No market connection or order execution."""
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,20 +117,113 @@ def review(case):
     return finish("候选", "仅表示本截点标注符合路径，另核对生效时间、价格与可成交性")
 
 
+# Terms in one group are interchangeable for lookup only. Related terms
+# below are marked in results and never substituted in a rule card.
+ALIASES = (
+    ("假破", "假突破"), ("w底", "双底", "双重底"), ("m顶", "双顶", "双重顶"),
+    ("三推", "三次推动", "三次推进"), ("二次尝试", "第二次尝试"), ("ob", "订单块"), ("fvg", "公允价值缺口"),
+    ("bsl", "买方流动性"), ("ssl", "卖方流动性"), ("h1", "高一"), ("h2", "高二"),
+    ("l1", "低一"), ("l2", "低二"), ("十字星", "十字线", "十字"),
+    ("内包线", "内包"), ("外包线", "外包"), ("数k", "数 k"), ("ema20", "ema 20", "20ema"),
+)
+RELATED = {"二次入场": ("SB", "二次尝试"), "二次尝试": ("SB",),
+           "多周期共振": ("多周期",), "大小周期": ("多周期",), "失衡": ("FVG",),
+           "三推": ("楔形", "三重推进"), "假破": ("快速收回", "影线回收"),
+           "回踩": ("回试", "回测"), "止损": ("保护价",), "盈亏比": ("空间比",),
+           "背离": ("背驰",), "回撤": ("回调",)}
+
+
+def normalize(text):
+    return unicodedata.normalize("NFKC", text).casefold()
+
+
+def matcher(word):
+    # Chinese may touch English abbreviations, but OB must not hit "object".
+    left = r"(?<![a-z0-9])" if word[0].isascii() and word[0].isalnum() else ""
+    right = r"(?![a-z0-9])" if word[-1].isascii() and word[-1].isalnum() else ""
+    return re.compile(left + re.escape(word) + right)
+
+
+def lookups(word):
+    group = next((g for g in ALIASES if word in g), (word,))
+    return [(matcher(w), 0 if w == word else 1) for w in group] + [
+        (matcher(normalize(w)), 2) for w in RELATED.get(group[0], ())]
+
+
+def excerpt(line, evidence, found):
+    if len(line) <= 110:
+        return line
+    plain = normalize(line)
+    if len(plain) != len(line):
+        return line
+    windows = []
+    for start, end in sorted(evidence[t][2] for t in found):
+        left, right = max(0, start - 36), min(len(line), end + 48)
+        if windows and left <= windows[-1][1]:
+            windows[-1] = (windows[-1][0], max(right, windows[-1][1]))
+        else:
+            windows.append((left, right))
+    body = "…".join(line[a:b] for a, b in windows)
+    return ("…" if windows[0][0] else "") + body + ("…" if windows[-1][1] < len(line) else "")
+
+
+def document_hit(path, queries):
+    title = f"参见 strategies/{path.stem}.md" if path.suffix == ".json" else ""
+    matches = []
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.startswith(("<!--", "[查看 ")):
+            continue
+        if line.startswith("#"):
+            title = line.lstrip("# ")
+        plain = normalize(re.sub(r"\]\([^)]+\)", lambda m: "]" + " " * (len(m[0]) - 1), line.strip()))
+        evidence = {}
+        for term, variants in queries.items():
+            for regex, level in variants:
+                hit = regex.search(plain)
+                if hit and (term not in evidence or level < evidence[term][0]):
+                    evidence[term] = (level, hit.group(), hit.span())
+        if evidence:
+            matches.append((i, title, line.strip(), evidence))
+
+    # Choose the strongest evidence per term, sharing a line where possible.
+    best = {term: min((ev[term][0] for _, _, _, ev in matches if term in ev), default=3)
+            for term in queries}
+    if 3 in best.values():
+        return None
+    missing = set(queries)
+    selected = []
+    while missing:
+        def coverage(row):
+            return [t for t, (level, _, _) in row[3].items() if t in missing and level == best[t]]
+        row = max(matches, key=lambda r: (len(coverage(r)), r[2].startswith("#")))
+        found = coverage(row)
+        missing.difference_update(found)
+        selected.append((row, found))
+
+    excerpts = []
+    for (i, heading, line, evidence), found in sorted(selected):
+        notes = [f"{'相关' if best[t] == 2 else '别名'} {t}→{evidence[t][1]}" for t in found if best[t]]
+        source = f"{path.relative_to(ROOT).as_posix()}:{i}"
+        context = "" if line.startswith("#") else heading
+        excerpts.append("  ".join(filter(None, (source, context, "、".join(notes), excerpt(line, evidence, found)))))
+    rank = (max(best.values()) == 2, path.parent.name != "strategies",
+            len(selected), not any(row[2].startswith("#") for row, _ in selected),
+            sum(best.values()), -len(matches))
+    return rank, "  ｜  ".join(excerpts)
+
+
 def search(terms):
+    queries = {word: lookups(word) for term in terms for word in normalize(term).split()}
+    if not queries:
+        raise ValueError("请输入非空关键词")
     hits = []
     for folder in ("knowledge", "strategies", "backtesting", "rules"):
         pattern = "*.json" if folder == "rules" else "*.md"
-        for p in sorted((ROOT / folder).glob(pattern)):
-            title = f"参见 strategies/{p.stem}.md" if folder == "rules" else ""
-            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-                if line.startswith("<!-- SPDX-"):
-                    continue
-                if line.startswith("#"):
-                    title = line.lstrip("# ")
-                if all(t.casefold() in line.casefold() for t in terms):
-                    hits.append(f"{p.relative_to(ROOT).as_posix()}:{i}  {title}  {line.strip()}")
-    return hits
+        for path in (ROOT / folder).glob(pattern):
+            hit = document_hit(path, queries)
+            if hit:
+                hits.append(hit)
+    return [line for _, line in sorted(hits)]
 
 
 def main():
@@ -144,7 +239,7 @@ def main():
     args = cli.parse_args()
     try:
         if args.action == "find":
-            print("\n".join(search(args.terms)) or "没有同一行匹配，试试更少的关键词。")
+            print("\n".join(search(args.terms)) or "没有同一文档匹配，试试更少的关键词。")
             return
         if args.action == "list":
             data = {m: list(rules(m)["路径"]) for m in MODELS}
