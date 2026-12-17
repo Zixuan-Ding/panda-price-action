@@ -5,41 +5,67 @@
 
 <p align="center"><b>English</b>　 /　 <a href="README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><strong>Review a chart one candle at a time. Separate what you saw from what you assumed, then check the idea against the evidence available at that bar.</strong></p>
+<p align="center"><strong>A Codex skill for reading price action, comparing setups, and reviewing charts without looking ahead.</strong></p>
 
-<p align="center"><sub>Chinese Codex skill　·　v0.1.0　·　Python 3.10+　·　AGPL-3.0-only / CC BY-SA 4.0</sub></p>
+<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0">v0.3.0</a>　·　Chinese Codex skill　·　Python 3.10+　·　<a href="CHANGELOG.md">Changelog</a></p>
 
-## Why skip a valid setup?
+![7 strategies, 28 rule paths, 5 offline tools, 63 unit tests](assets/facts.svg)
 
-In the sample, the second attempt confirms at bar 36. The reference price is now 103 instead of the planned 99. Resistance is still at 104 and the protective level is 96. After a cost of 0.2 on either exit, the ratio falls from 1.5 to **0.11**. The pattern holds, but the remaining room falls short of the original requirement.
+## What could you tell at bar 36?
 
-![Bar 30 to 36](assets/workflow.svg)
+The second attempt confirms at 103. The original plan assumed 99. Resistance is still at 104 and the protective level is still 96. With a round-trip cost of 0.2 on either exit, the reward-to-risk ratio falls from **1.50 to 0.11**.
 
-## Run the example
+![Bar 30 touches EMA20, bar 32 breaks out, the retry fails at 34 and there is too little room at 36](assets/workflow.svg)
 
-Download and extract [v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0). From the project root, run the following command with Python 3.10 or later (recommended). On Windows, try `py -3`. All four tools use the standard library and work offline. No account or API key is required.
+**Skip this setup.** The pattern still fits, but the remaining room falls short of the original threshold. [Read the case](knowledge/cases.md).
+
+## Get started
+
+Download the [v0.3.0 ZIP and checksum](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0). Save both in the same folder. Use these commands on macOS to verify and extract the archive. Python 3.10+ is recommended. On Windows, use `py -3` for Python commands.
 
 ```sh
+shasum -a 256 -c panda-price-action-0.3.0.zip.sha256 &&
+unzip panda-price-action-0.3.0.zip &&
+cd panda-price-action &&
+python3 -I -B scripts/verify.py
+```
+
+Only extract the archive after the checksum passes. Look for version `0.3.0`, `"ok": true`, five tools and 28 paths. The self-check covers core files. The archive checksum covers the download.
+
+Copy the entire folder to `~/.codex/skills/panda-price-action/` with [SKILL.md](SKILL.md) directly inside. Back up any local edits and replace the previous folder as a unit. The skill, reference material and tool output are primarily in Chinese.
+
+## Review a chart in Codex
+
+> Use $panda-price-action to review this chart through the marked candle. Which observations support M5 or M6? What would rule each one out? Leave any unreadable prices unknown.
+
+![Read chart, check evidence, select a path, measure room and review the conclusion](assets/process.svg)
+
+For a blind review, crop out later candles before sharing the chart. If the future is already visible, treat the exercise as a retrospective. See the [strategy comparison guide](knowledge/routing.md).
+
+## Reproduce the example
+
+Run both commands from the project root. The first computes the ratio. The second checks a sample with a manually supplied `net_space` flag.
+
+```sh
+python3 scripts/metrics.py space long 103 96 104 0.2
 python3 scripts/review.py check assets/case.json
 ```
 
-The sample encodes the room check as a manual annotation. The checker reads that flag and returns the following fields in Chinese.
+| Net reward | Net risk | Ratio | Decision at bar 36 |
+|---:|---:|---:|---|
+| 0.8 | 7.2 | ≈ 0.1111 | 跳过 (skip) |
 
-```text
-"截止": 36,
-…
-"状态": "跳过",
-"说明": "到最近阻碍的净空间不足"
-```
+Compare the ratio with your own predefined threshold before setting the flag. The calculator leaves your annotations untouched. [Input guide](scripts/usage.md)
 
-**Result** — Skip at bar 36. See the [worked example](knowledge/cases.md) and [input guide](scripts/usage.md). The skill, reference material and tool output are primarily in Chinese.
+## Five offline tools
 
-## Four offline tools
+All five use only the Python standard library. No market feed, account or API key is required to run them.
 
 | Tool | What to check |
 |---|---|
+| `metrics.py` | Calculate net room, retracement, midpoint, change and candle proportions |
 | `review.py` | Compare manual annotations with a rule path |
-| `bars.py` | Inspect candles within a price range |
+| `bars.py` | Label pivots, inside bars and gaps |
 | `momentum.py` | Read the score alongside the market context |
 | `check_replay.py` | Check when each observation became available |
 
@@ -48,7 +74,7 @@ The sample encodes the room check as a manual annotation. The checker reads that
 
 ```sh
 python3 scripts/review.py show M3
-python3 scripts/review.py find 二次尝试
+python3 scripts/review.py find 假破 再确认
 python3 scripts/bars.py assets/bars.csv --bounds 40 50
 python3 scripts/momentum.py assets/momentum.json
 python3 scripts/check_replay.py assets/replay.json
@@ -59,13 +85,11 @@ The momentum sample scores 8 in a range. Passing the replay check only confirms 
 
 </details>
 
-## Use it in Codex
+## What the tests cover
 
-Place the folder containing [SKILL.md](SKILL.md) at `~/.codex/skills/panda-price-action/`. Keep the subdirectories intact and avoid nesting a second copy. Compare any local changes before replacing an installation. You can also read the material or run the scripts independently.
+The [behavior checks](tests/acceptance.md) use synthetic charts. The baseline and both skill runs each met all six criteria in the first set. One skill session also identified the expected paths for five more charts without a control group. These checks cannot establish an accuracy gain or predict performance on real screenshots.
 
-> Use $panda-price-action to review this chart up to the marker. Identify the parent trend, pullback and protective level. Compare M5 with M6. What would invalidate your reading?
-
-> Use $panda-price-action to review a range reclaim. Distinguish a wick from a quick reclaim or a failed retest. When could you first tell? Leave missing account details unknown.
+The 63 unit tests cover the software, including fixed sequences for 28 paths. They do not rerun the model evaluations.
 
 ## Seven strategies, one framework and 28 paths
 
@@ -88,8 +112,6 @@ Place the folder containing [SKILL.md](SKILL.md) at `~/.codex/skills/panda-price
 
 <details>
 <summary>Upgrading from a release candidate</summary>
-
-Download the [release ZIP and checksum](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0). Run `shasum -a 256 -c panda-price-action-0.1.0.zip.sha256` before extracting.
 
 M4 adds invalidation conditions. Regenerate templates with `python3 scripts/review.py template M4 回试` or `python3 scripts/review.py template M4 直接`. Follow the [migration guide](scripts/usage.md) and keep versioned originals. M3 only accepts reconfirmation on the next bar. The checker can expire a path early if the remaining steps no longer fit the deadline. See [cases](knowledge/cases.md).
 

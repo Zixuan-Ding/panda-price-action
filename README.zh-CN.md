@@ -5,41 +5,67 @@
 
 <p align="center"><a href="README.md">English</a>　 /　 <b>简体中文</b></p>
 
-<p align="center"><strong>逐根复盘 K 线，先分清图上看到了什么、自己假设了什么，再用当时已有的证据检验判断。</strong></p>
+<p align="center"><strong>用 Codex 逐根复盘 K 线，比较不同形态，只用当时能看到的证据做判断。</strong></p>
 
-<p align="center"><sub>中文 Codex 技能　·　v0.1.0　·　Python 3.10+　·　AGPL-3.0-only / CC BY-SA 4.0</sub></p>
+<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0">v0.3.0</a>　·　中文 Codex 技能　·　Python 3.10+　·　<a href="CHANGELOG.md">更新日志</a></p>
 
-## 形态成立，为什么还要跳过？
+![7 套策略、28 条检查路径、5 个离线工具、63 项单元测试](assets/facts.zh-CN.svg)
 
-第 36 根 K 线确认第二次向上尝试时，可行参考价已从原计划的 99 变成 103。上方阻力仍在 104，防守位仍在 96。两种退出情形各计 0.2 成本，净空间比从 1.5 降到 **0.11**，已经低于原定门槛。
+## 只看到第 36 根 K 线，你会怎么判断？
 
-![第 30 至 36 根 K 线](assets/workflow.zh-CN.svg)
+原计划的参考价是 99，第二次向上尝试确认时已经到了 103。上方阻力仍是 104，防守位仍是 96。无论哪种退出情形，往返成本都按 0.2 计算，净空间比就从 **1.50 降到 0.11**。
 
-## 跑一次示例
+![第 30 根贴近均线，第 32 根首次越界，第 34 根重试失败，第 36 根空间不足](assets/workflow.zh-CN.svg)
 
-下载并解压 [v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0)，在项目根目录执行以下命令。建议使用 Python 3.10 或更高版本，Windows 可用 `py -3`。四个工具都只用标准库，离线运行，无需账号或 API 密钥。
+**这次跳过。** 形态依然成立，但剩余空间已低于原定门槛。[查看完整案例](knowledge/cases.md)
+
+## 安装与自检
+
+下载 [v0.3.0 安装包和校验文件](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0)，将两个文件放在同一目录。以下是 macOS 的校验和解压命令。建议使用 Python 3.10 或更高版本，Windows 下可用 `py -3` 运行 Python 命令。
 
 ```sh
+shasum -a 256 -c panda-price-action-0.3.0.zip.sha256 &&
+unzip panda-price-action-0.3.0.zip &&
+cd panda-price-action &&
+python3 -I -B scripts/verify.py
+```
+
+校验通过后再解压。自检应显示版本 `0.3.0`、`"ok": true`、5 个工具和 28 条路径。自检覆盖核心文件，下载包的完整性另由 SHA-256 核对。
+
+将整个文件夹放到 `~/.codex/skills/panda-price-action/`，确保打开后能直接看到 [SKILL.md](SKILL.md)。升级前先备份本地修改，整目录替换，避免新旧文件混装。
+
+## 在 Codex 里复盘
+
+> 用 $panda-price-action 复盘到图中标记的这根 K 线。哪些证据支持 M5，哪些支持 M6？什么情况会推翻各自的判断？看不清的价格保留未知。
+
+![读图截点、核对证据、策略分流、计算空间、复盘结论](assets/process.zh-CN.svg)
+
+做盲测时，先裁掉截点之后的 K 线。如果后续走势已经可见，就按事后复盘处理。[查看跨策略辨析指南](knowledge/routing.md)
+
+## 复现开头的案例
+
+在项目根目录运行下面两条命令。第一条计算净空间比，第二条检查已人工填写 `net_space` 的示例。
+
+```sh
+python3 scripts/metrics.py space long 103 96 104 0.2
 python3 scripts/review.py check assets/case.json
 ```
 
-示例已把“空间不足”作为人工标注写入输入文件。检查器读取这个标记后，返回以下字段。
+| 净空间 | 净风险 | 净空间比 | 第 36 根的检查结果 |
+|---:|---:|---:|---|
+| 0.8 | 7.2 | ≈ 0.1111 | 跳过 |
 
-```text
-"截止": 36,
-…
-"状态": "跳过",
-"说明": "到最近阻碍的净空间不足"
-```
+处理自己的记录时，先把计算结果与预设门槛比较，再手动填写标记。计算器不会自动修改标注。[输入手册](scripts/usage.md)
 
-[完整案例](knowledge/cases.md) · [填写自己的复盘记录](scripts/usage.md)
+## 五个离线工具
 
-## 四个离线工具
+全部使用 Python 标准库，运行脚本无需行情服务、账号或 API 密钥。
 
 | 工具 | 用途 |
 |---|---|
+| `metrics.py` | 计算净空间、回撤、中线、变化幅度和 K 线比例 |
 | `review.py` | 用人工标注核对策略路径 |
-| `bars.py` | 检查给定价格区间内的 K 线 |
+| `bars.py` | 标注孤立点、内外包和几何缺口 |
 | `momentum.py` | 结合市场背景解读动能分数 |
 | `check_replay.py` | 检查每条观察最早何时可知 |
 
@@ -48,7 +74,7 @@ python3 scripts/review.py check assets/case.json
 
 ```sh
 python3 scripts/review.py show M3
-python3 scripts/review.py find 二次尝试
+python3 scripts/review.py find 假破 再确认
 python3 scripts/bars.py assets/bars.csv --bounds 40 50
 python3 scripts/momentum.py assets/momentum.json
 python3 scripts/check_replay.py assets/replay.json
@@ -59,15 +85,11 @@ python3 -I -B -m unittest discover -s tests -q
 
 </details>
 
-## 安装和使用
+## 验证了什么？
 
-将包含 [SKILL.md](SKILL.md) 的目录命名为 `panda-price-action`，放入 Codex 的个人技能目录，例如 `~/.codex/skills/panda-price-action/`。保持子目录完整。若 ZIP 解压后已有同名外层文件夹，无需再套一层。已有同名安装时先比对本地修改。也可直接阅读文档或单独运行命令，不需要安装软件包。
+[行为验收记录](tests/acceptance.md)使用合成场景。第一组 6 道题，未启用 Skill 的对照组和两次启用组都答对了 6 道。第二组新增 5 张图，一个启用 Skill 的会话均判断出预期主路径，这组没有对照。现有结果无法证明准确率有所提升，也不能推断真实截图上的表现。
 
-示例请求
-
-> 用 $panda-price-action 复盘这张图。只看到右侧标记为止。分别说清母趋势、调整段和防守位。比较 M5 与 M6，哪条证据会使当前判断作废？
-
-> 用 $panda-price-action 检查一次区间收回。先说是影线、快速回收还是回试失守，再说明第一次可以知道的时间。没有账户信息时保留未知。
+63 项单元测试检查程序行为，包含 28 条路径的固定步骤序列。运行测试不会重新评估模型回答。
 
 ## 策略导航
 
@@ -91,8 +113,6 @@ python3 -I -B -m unittest discover -s tests -q
 <details>
 <summary>从候选版升级</summary>
 
-
-- [下载 v0.1.0](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.1.0) 的 ZIP 和同名校验文件，在下载目录执行 `shasum -a 256 -c panda-price-action-0.1.0.zip.sha256`，确认通过后解压。
 - M4 新增失效条件。用 `python3 scripts/review.py template M4 回试` 或 `python3 scripts/review.py template M4 直接` 重新生成模板，按[手册](scripts/usage.md)迁移。保留原记录与版本，避免覆盖旧结论。
 - M3 再确认只接受下一根。若剩余时间不足以完成所有步骤，检查器会提前判为到期。见[跨策略案例](knowledge/cases.md)。
 
