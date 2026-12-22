@@ -51,3 +51,41 @@ class Search(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.search([" "])
         self.assertFalse(review.search(["SPDX-FileCopyrightText"]))
+
+    def test_spaced_terms_across_arguments(self):
+        for compact, spaced, path in (("W底", "Ｗ　底", "strategies/M7.md"),
+                                      ("M顶", "M 顶", "strategies/M7.md"),
+                                      ("EMA20", "EMA 20", "strategies/M1.md")):
+            with self.subTest(term=spaced):
+                hits = review.search([compact])
+                self.assertTrue(hits[0].startswith(path + ":"), hits)
+                self.assertEqual(hits, review.search([spaced]))
+                self.assertEqual(hits, review.search(spaced.split()))
+
+    def test_questions_and_compounds(self):
+        for phrase, terms, model in (
+                ("请问如何判断区间假破？", ["区间", "假破"], "M3"),
+                ("区间假破后需要再确认吗？", ["区间", "假破", "再确认"], "M3"),
+                ("区间突破回踩", ["区间", "突破", "回踩"], "M4"),
+                ("三推反转怎么看", ["三推", "反转"], "M6"),
+                ("W 底的颈线", ["双底", "颈线"], "M7")):
+            with self.subTest(phrase=phrase):
+                hits = review.search([phrase])
+                self.assertTrue(hits[0].startswith(f"strategies/{model}.md:"), hits)
+                self.assertEqual([h.split(":")[0] for h in hits],
+                                 [h.split(":")[0] for h in review.search(terms)])
+        self.assertFalse(review.search(["未知限定区间假破"]))
+
+    def test_section_scope_and_alias_priority(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(review, "ROOT", Path(tmp)):
+            folder = Path(tmp) / "knowledge"
+            folder.mkdir()
+            doc = folder / "cases.md"
+            doc.write_text("# 观察\n## W 底\nEMA200\n## 中线\nEMA20", encoding="utf-8")
+            self.assertFalse(review.search(["W底", "中线"]))
+            self.assertFalse(review.search(["W底", "EMA", "20"]))
+            doc.write_text(doc.read_text(encoding="utf-8") + "\n双底", encoding="utf-8")
+            hit, = review.search(["W 底", "EMA 20"])
+            self.assertIn("cases.md:5", hit)
+            self.assertIn("cases.md:6", hit)
+            self.assertNotIn("cases.md:2", hit)

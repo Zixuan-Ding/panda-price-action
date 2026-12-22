@@ -48,6 +48,41 @@ class Review(unittest.TestCase):
                           aligned_majority=False, large_majority=False)
         self.assertEqual((d['合计'], d['分档']), (-3, '未分档'))
 
+    def test_unknown_penalties(self):
+        d = self.run_case(in_range_250=None, complex_count=None)
+        self.assertEqual((d["合计"], d["分档"]), (10, "待核实"))
+        self.assertEqual(d["可能范围"], [7, 10])
+        self.assertEqual(d["可能分档"], ["一般", "强"])
+
+    def test_unknown_imbalance(self):
+        for left, right, expected in [(None, None, [4, 8]), (None, 1, [6, 8]),
+                                      (1, None, [6, 8]), (2, None, [8, 8])]:
+            d = self.run_case(open_fvg=left, open_gaps=right)
+            self.assertEqual(d["可能范围"], expected)
+            self.assertEqual(d["分档"], "待核实")
+
+    def test_all_missing(self):
+        d = self.run_case(large_majority=None, aligned_majority=None, pullbacks=None,
+                          complex_count=None, open_fvg=None, open_gaps=None,
+                          overlap=None, in_range_250=None)
+        self.assertEqual(d["可能范围"], [-3, 10])
+        self.assertEqual(d["可能分档"], ["未分档", "弱", "一般", "强"])
+
+    def test_bounds_against_complete_inputs(self):
+        from itertools import product
+        domains = dict(large_majority=[True, False], aligned_majority=[True, False],
+                       pullbacks=[3,4], complex_count=[1,2], open_fvg=[0,1,2],
+                       open_gaps=[0,1,2], overlap=["minimal","some","heavy"],
+                       in_range_250=[False,True])
+        for names in (("overlap","complex_count"), ("open_fvg","open_gaps","pullbacks"),
+                      ("aligned_majority","in_range_250"), tuple(domains)):
+            partial = self.run_case(**dict.fromkeys(names))
+            full = [self.run_case(**dict(zip(names, values)))
+                    for values in product(*(domains[k] for k in names))]
+            totals = [row["合计"] for row in full]
+            self.assertEqual(partial["可能范围"], [min(totals), max(totals)])
+            self.assertEqual(set(partial["可能分档"]), {row["分档"] for row in full})
+
     def test_invalid(self):
         for args in [dict(open_gaps=-1), dict(in_range_250=1), dict(pullbacks=True),
                      dict(overlap='low'), dict(segment=[86, 77]), dict(observed_through=84)]:

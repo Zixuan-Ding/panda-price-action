@@ -17,7 +17,7 @@ python3 scripts/check_replay.py assets/replay.json
 
 ## 策略检查
 
-`list` 枚举所有分支，`show` 查看一张卡的规则，`find` 在同一文档内跨行查找全部关键词，例如 `find 假破 再确认`。每份文档给出代表性命中、行号及别名或相关词提示。相关词只用于检索，不保证概念等价。需完整定义时打开原文。用 `template` 生成空输入，将其保存为自己的 JSON 文件，再填写下列字段。不要修改示例。检查器从独立的 rules/M1.json 至 rules/M8.json 读取机器条件。find 同时检索策略说明和 JSON。步骤按可知时间排列，不要将这些数据文件遗漏在安装目录之外。
+`list` 枚举所有分支，`show` 查看一张卡的规则，`find` 在同一标题下跨行查找全部关键词（JSON 按整张卡），例如 `find 假破 再确认`。支持 W 底、EMA 20、区间假破等写法以及部分常用问句。无法识别的限制词会保留，查不到时改用关键术语。每份文档给出代表性命中、行号及别名或相关词提示。相关词只用于检索，不保证概念等价。需完整定义时打开原文。用 `template` 生成空输入，将其保存为自己的 JSON 文件，再填写下列字段。不要修改示例。检查器从独立的 rules/M1.json 至 rules/M8.json 读取机器条件。find 同时检索策略说明和 JSON。步骤按可知时间排列，不要将这些数据文件遗漏在安装目录之外。
 
 |字段|填写方法|
 |---|---|
@@ -37,7 +37,7 @@ python3 scripts/check_replay.py assets/replay.json
 
 ## 动能与时序
 
-[动能示例](../assets/momentum.json) 字段按[动能说明](../knowledge/momentum.md)填写。JSON 中同名字段不得重复。缺项为 null，分数暂算。背景否决独立生效。不要把“强”直接映射到下单。
+[动能示例](../assets/momentum.json) 字段按[动能说明](../knowledge/momentum.md)填写。JSON 中同名字段不得重复。字段保留，未知填 null。0.5.0 起有未知值时，合计仅为暂计，分档返回“待核实”。可能范围是最低、最高可达分数，可能分档按可达分数去重。有些分数不可达，范围不能当成概率。背景否决独立生效。不要把“强”直接映射到下单。
 
 [时序示例](../assets/replay.json) 的 through 是已完成的最后一根。records 非空，每项含唯一 id、非空说明 basis、reason、状态 status 和四个时间。event 为候选发生，known 为证据齐备，decision 为收盘决定，fill 为后续模拟成交。使用同一基础时间轴的非负整数。
 

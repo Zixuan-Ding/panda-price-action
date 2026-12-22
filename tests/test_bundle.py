@@ -79,6 +79,13 @@ class Bundle(unittest.TestCase):
         for phrase in ("快速分析", "标准复盘", "逐 K 盲测", "不能称为盲测", "反向核查"):
             self.assertIn(phrase, skill)
 
+    def test_update_contract(self):
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf8")
+        self.assertIn("(knowledge/updates.md)", skill)
+        self.assertIn("knowledge/updates.md", verify.FILES)
+        for term in ("回试", "已作废", "更正", "共同锚点"):
+            self.assertIn(term, (ROOT / "knowledge/updates.md").read_text(encoding="utf8"))
+
     def test_integrity(self):
         self.assertIn(verify.VERSION, (ROOT / "NOTICE.md").read_text(encoding="utf8"))
         self.assertTrue(verify.check(ROOT)["ok"])

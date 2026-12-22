@@ -116,6 +116,19 @@ class Routing(unittest.TestCase):
             case["invalid"][key] = False
             self.assertEqual(review(case)["状态"], "候选")
 
+    def test_missing_evidence_priority(self):
+        case = ready("M4", "回试")
+        case.update(eligible=None, net_space=None)
+        case["invalid"]["母段破坏"] = None
+        result = review(case)
+        self.assertEqual(result["状态"], "待核实")
+        self.assertIn("母段破坏", result["说明"])
+        self.assertCountEqual(result["未知"], ["母段破坏", "net_space", "eligible"])
+        case["invalid"]["母段破坏"] = False
+        self.assertIn("净空间", review(case)["说明"])
+        case["net_space"] = False
+        self.assertEqual(review(case)["状态"], "跳过")
+
     def test_late_break(self):
         case = ready("M3", "快速回归")
         case["steps"][0][1] = 8

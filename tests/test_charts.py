@@ -23,6 +23,21 @@ SERIES.update({
     "J": [(100-o,100-l,100-h,100-c) for o,h,l,c in PUSH],
     "K": [(55,56,48,49),(49,52,46,51),(51,54,50,53),(53,53,46,48),(48,52,47,51)],
 })
+# One decision point, diverging suffixes and an exact price reflection.
+BASE = [(43,48,42,47),(47,52,46,50),(50,51,44,45),(45,52,44,51),
+        (51,51,45,46),(46,52,45,50),(50,56,49,55)]
+SERIES.update({
+    "L": BASE,
+    "M": BASE + [(55,55,49,50)],
+    "N": BASE + [(55,55,49,50),(50,59,49,58)],
+    "O": BASE + [(55,55,52,53),(53,58,52,57)],
+    "P": [(100-o,100-l,100-h,100-c) for o,h,l,c in BASE]+[(45,51,45,50)],
+    "Q": [(42,47,41,46),(46,54,45,53),(53,54,47,48),(48,52,47,51),
+          (51,52,46,47),(47,51,46,50),(50,51,45,46),(46,50,45,49)],
+    "R": BASE[:6] + [(50,56,42,53)],
+    "S": BASE[:6] + [(50,56,49,51)],
+    "T": BASE[:6] + [(50,56,49,52)],
+})
 DIGITS = ("abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg")
 SEGMENTS = [(0,0,9,2),(7,0,9,9),(7,8,9,17),(0,15,9,17),
             (0,8,2,17),(0,0,2,9),(0,7,9,10)]
@@ -64,6 +79,12 @@ def chart(name, through=None):
         rect(x-2,level(h),x+2,level(l)+1,color)
         rect(x-15,level(max(o,c)),x+15,level(min(o,c))+1,color)
         label(index,x-4,300)
+    if name == 'S':
+        # A deliberately misplaced user line and an unknown indicator.
+        rect(48,level(50),623,level(50)+2,b'\x6d\x33\xdc')
+        for x in range(80,465):
+            y = 212-(x-80)//5
+            rect(x,y,x+1,y+2,b'\xbd\x88\x0f')
     if name == 'E':
         rect(505,85,562,225,b'\xa0\xa6\xae')
 
@@ -82,6 +103,23 @@ class Charts(unittest.TestCase):
             self.assertEqual(chart(key,7),chart('A'))
         with self.assertRaises(ValueError):
             chart('A',8)
+
+    def test_diverging_histories(self):
+        for name in ("M", "N", "O"):
+            self.assertEqual(chart(name,6), chart("L"))
+        self.assertEqual(chart("N",7), chart("M"))
+        self.assertNotEqual(chart("O"), chart("N"))
+        self.assertEqual(SERIES["P"], [(100-o,100-l,100-h,100-c)
+                                      for o,h,l,c in SERIES["M"]])
+
+    def test_boundaries(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
+        from bars import classify
+        for name, label in [("R","two_sides"),("S","upper_wick_return"),
+                            ("T","on_boundary"),("L","close_above")]:
+            events = classify(SERIES[name], (44,52))
+            self.assertIn(label,[x["label"] for x in events if x["event"] == 6])
 
     def test_inputs(self):
         for rows in SERIES.values():

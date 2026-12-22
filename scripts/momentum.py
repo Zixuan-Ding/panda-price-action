@@ -17,6 +17,10 @@ def unique_fields(pairs):
     return fields
 
 
+def grade(score):
+    return "强" if score >= 8 else "一般" if score >= 5 else "弱" if score >= 1 else "未分档"
+
+
 def assess(*, segment, observed_through, large_majority, aligned_majority,
            pullbacks, complex_count, open_fvg, open_gaps, overlap, in_range_250):
     """Bar numbers refer to one increasing, zero-based series. Null means unclear."""
@@ -46,12 +50,25 @@ def assess(*, segment, observed_through, large_majority, aligned_majority,
         "区间背景": -2 if in_range_250 else 0,
     }
     score = sum(parts.values())
-    band = ("强" if score >= 8 else "一般" if score >= 5 else
-            "弱" if score >= 1 else "未分档")
+    # Sum the attainable deltas, not a continuous interval. A missing
+    # imbalance type can only raise the known maximum, never add a second bonus.
+    scores = {score}
+    for value, deltas in (
+        (large_majority, (0, 1)), (aligned_majority, (0, 1)),
+        (pullbacks, (0, 1)), (complex_count, (-1, 0)),
+        (overlap, (0, 2, 3)), (in_range_250, (-2, 0)),
+    ):
+        if value is None:
+            scores = {s + delta for s in scores for delta in deltas}
+    if open_fvg is None or open_gaps is None:
+        scores = {s + delta for s in scores for delta in range(0, 5 - parts["有效失衡"], 2)}
+    bands = list(dict.fromkeys(map(grade, sorted(scores))))
+    band = "待核实" if any(v is None for v in inputs.values()) else grade(score)
     context = ("区间内，搁置追随判断" if in_range_250 else
                "区间背景未定" if in_range_250 is None else "未标为区间内")
     return {"区段": segment, "截止": observed_through, "分项": parts, "合计": score,
-            "分档": band, "背景": context, "待复核": unclear}
+            "分档": band, "可能范围": [min(scores), max(scores)], "可能分档": bands,
+            "背景": context, "待复核": unclear}
 
 
 if __name__ == "__main__":

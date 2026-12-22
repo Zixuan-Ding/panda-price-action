@@ -8,11 +8,11 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.0"
+VERSION = "0.5.0"
 # After reviewing changes, replace with the digest printed by this tool.
-EXPECTED = "94a64a1c10da5fef1ff48ccbe46c4bf65bac83137215344cfd7fb7a285282e8c"
+EXPECTED = "c73a9c66e8562942331b7e5a14dbad20c82358e82be15f8008439b54f9c35429"
 TOOLS = ("bars", "check_replay", "metrics", "momentum", "review")
-CHAPTERS = ("alternative", "cases", "flow", "management", "momentum", "patterns", "routing", "structure")
+CHAPTERS = ("alternative", "cases", "flow", "management", "momentum", "patterns", "routing", "structure", "updates")
 FILES = (
     "SKILL.md", "agents/openai.yaml", "scripts/usage.md", "NOTICE.md", "TRADEMARK.md",
     "LICENSE", "LICENSE-DOCS", "SECURITY.md", "backtesting/comparisons.md", "backtesting/protocol.md",
