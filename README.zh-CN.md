@@ -7,9 +7,11 @@
 
 <p align="center"><strong>用 Codex 逐根复盘 K 线，比较不同形态，只用当时能看到的证据做判断。</strong></p>
 
-<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0">v0.3.0</a>　·　中文 Codex 技能　·　Python 3.10+　·　<a href="CHANGELOG.md">更新日志</a></p>
+<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.5.0">v0.5.0</a>　·　中文 Codex 技能　·　Python 3.10+　·　<a href="CHANGELOG.md">更新日志</a></p>
 
-![7 套策略、28 条检查路径、5 个离线工具、63 项单元测试](assets/facts.zh-CN.svg)
+![7 套策略、28 条检查路径、5 个离线工具、74 项单元测试](assets/facts.zh-CN.svg)
+
+**v0.5.0 新增** · [接着上一张图复盘](knowledge/updates.md)，分开比较同一截点的不同后续。动能输入有缺项时，可以查看可能的分数范围。
 
 ## 只看到第 36 根 K 线，你会怎么判断？
 
@@ -21,16 +23,16 @@
 
 ## 安装与自检
 
-下载 [v0.3.0 安装包和校验文件](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0)，将两个文件放在同一目录。以下是 macOS 的校验和解压命令。建议使用 Python 3.10 或更高版本，Windows 下可用 `py -3` 运行 Python 命令。
+下载 [v0.5.0 安装包和校验文件](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.5.0)，将两个文件放在同一目录。以下是 macOS 的校验和解压命令。建议使用 Python 3.10 或更高版本，Windows 下可用 `py -3` 运行 Python 命令。
 
 ```sh
-shasum -a 256 -c panda-price-action-0.3.0.zip.sha256 &&
-unzip panda-price-action-0.3.0.zip &&
+shasum -a 256 -c panda-price-action-0.5.0.zip.sha256 &&
+unzip panda-price-action-0.5.0.zip &&
 cd panda-price-action &&
 python3 -I -B scripts/verify.py
 ```
 
-校验通过后再解压。自检应显示版本 `0.3.0`、`"ok": true`、5 个工具和 28 条路径。自检覆盖核心文件，下载包的完整性另由 SHA-256 核对。
+校验通过后再解压。自检应显示版本 `0.5.0`、`"ok": true`、5 个工具和 28 条路径。自检覆盖核心文件，下载包的完整性另由 SHA-256 核对。
 
 将整个文件夹放到 `~/.codex/skills/panda-price-action/`，确保打开后能直接看到 [SKILL.md](SKILL.md)。升级前先备份本地修改，整目录替换，避免新旧文件混装。
 
@@ -42,7 +44,13 @@ python3 -I -B scripts/verify.py
 
 做盲测时，先裁掉截点之后的 K 线。如果后续走势已经可见，就按事后复盘处理。[查看跨策略辨析指南](knowledge/routing.md)
 
-## 复现开头的案例
+### 多了一根 K 线，原判断还成立吗？
+
+> 沿用上一张图的区间 44–52，只看截点之后新收盘的 K 线。哪些证据变了？原计划还成立吗？下一根要验证什么？
+
+以另一组[合成案例](tests/acceptance.md)为例，第 6 根收在 55，原计划要等回试守住后再突破。第 7 根收在 50，回到区间内，原计划作废。即使第 8 根再次上涨，也只能另开观察，不能恢复旧计划。
+
+## 复现第 36 根的判断
 
 在项目根目录运行下面两条命令。第一条计算净空间比，第二条检查已人工填写 `net_space` 的示例。
 
@@ -69,11 +77,16 @@ python3 scripts/review.py check assets/case.json
 | `momentum.py` | 结合市场背景解读动能分数 |
 | `check_replay.py` | 检查每条观察最早何时可知 |
 
+**检索**　用 `python3 scripts/review.py find "W 底"` 可以找到 M7 双底。多个关键词可以分布在同一章节的不同行。
+
+**动能缺项**　复制一份[动能示例](assets/momentum.json)，把 `overlap` 改成 `null`。此时“合计”暂计 5 分，“可能范围”为 5–8 分，“可能分档”包括一般和强，所以“分档”仍是待核实。
+
 <details>
 <summary>展开更多命令与测试</summary>
 
 ```sh
 python3 scripts/review.py show M3
+python3 scripts/review.py find "W 底"
 python3 scripts/review.py find 假破 再确认
 python3 scripts/bars.py assets/bars.csv --bounds 40 50
 python3 scripts/momentum.py assets/momentum.json
@@ -87,9 +100,9 @@ python3 -I -B -m unittest discover -s tests -q
 
 ## 验证了什么？
 
-[行为验收记录](tests/acceptance.md)使用合成场景。第一组 6 道题，未启用 Skill 的对照组和两次启用组都答对了 6 道。第二组新增 5 张图，一个启用 Skill 的会话均判断出预期主路径，这组没有对照。现有结果无法证明准确率有所提升，也不能推断真实截图上的表现。
+[v0.5.0 行为验收](tests/acceptance.md)使用 9 张合成图和 1 道文字题。三组会话均通过 10 道题。两组启用 Skill 的会话在首轮都提前指出了 1–2 根内快速回归会使计划失效，对照组没有提前说明。每组只跑了一次，只有一个模型做了同模型对照，无法据此推断真实图表上的准确率提升。
 
-63 项单元测试检查程序行为，包含 28 条路径的固定步骤序列。运行测试不会重新评估模型回答。
+74 项单元测试检查程序行为，包含 28 条路径的固定步骤序列。运行测试不会重新评估模型回答。
 
 ## 策略导航
 

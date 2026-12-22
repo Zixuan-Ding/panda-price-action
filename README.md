@@ -7,9 +7,11 @@
 
 <p align="center"><strong>A Codex skill for reading price action, comparing setups, and reviewing charts without looking ahead.</strong></p>
 
-<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0">v0.3.0</a>　·　Chinese Codex skill　·　Python 3.10+　·　<a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.5.0">v0.5.0</a>　·　Chinese Codex skill　·　Python 3.10+　·　<a href="CHANGELOG.md">Changelog</a></p>
 
-![7 strategies, 28 rule paths, 5 offline tools, 63 unit tests](assets/facts.svg)
+![7 strategies, 28 rule paths, 5 offline tools, 74 unit tests](assets/facts.svg)
+
+**New in v0.5.0** · [Continue a review](knowledge/updates.md) from the last visible candle, compare alternate outcomes and see the range of possible momentum scores when inputs are missing.
 
 ## What could you tell at bar 36?
 
@@ -21,16 +23,16 @@ The second attempt confirms at 103. The original plan assumed 99. Resistance is 
 
 ## Get started
 
-Download the [v0.3.0 ZIP and checksum](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.3.0). Save both in the same folder. Use these commands on macOS to verify and extract the archive. Python 3.10+ is recommended. On Windows, use `py -3` for Python commands.
+Download the [v0.5.0 ZIP and checksum](https://github.com/Zixuan-Ding/panda-price-action/releases/tag/v0.5.0). Save both in the same folder. Use these commands on macOS to verify and extract the archive. Python 3.10+ is recommended. On Windows, use `py -3` for Python commands.
 
 ```sh
-shasum -a 256 -c panda-price-action-0.3.0.zip.sha256 &&
-unzip panda-price-action-0.3.0.zip &&
+shasum -a 256 -c panda-price-action-0.5.0.zip.sha256 &&
+unzip panda-price-action-0.5.0.zip &&
 cd panda-price-action &&
 python3 -I -B scripts/verify.py
 ```
 
-Only extract the archive after the checksum passes. Look for version `0.3.0`, `"ok": true`, five tools and 28 paths. The self-check covers core files. The archive checksum covers the download.
+Only extract the archive after the checksum passes. Look for version `0.5.0`, `"ok": true`, five tools and 28 paths. The self-check covers core files. The archive checksum covers the download.
 
 Copy the entire folder to `~/.codex/skills/panda-price-action/` with [SKILL.md](SKILL.md) directly inside. Back up any local edits and replace the previous folder as a unit. The skill, reference material and tool output are primarily in Chinese.
 
@@ -42,7 +44,13 @@ Copy the entire folder to `~/.codex/skills/panda-price-action/` with [SKILL.md](
 
 For a blind review, crop out later candles before sharing the chart. If the future is already visible, treat the exercise as a retrospective. See the [strategy comparison guide](knowledge/routing.md).
 
-## Reproduce the example
+### What changes when the next candle closes?
+
+> Keep the original range at 44–52. Compare the new candle with the previous cutoff. What changed, which plan still holds and what should I check next?
+
+In this separate [synthetic example](tests/acceptance.md), bar 6 closes at 55. The plan requires a successful retest and another break. Bar 7 closes back inside at 50, cancelling that plan. A rally at bar 8 starts a new observation. It cannot revive the cancelled plan.
+
+## Reproduce the bar 36 decision
 
 Run both commands from the project root. The first computes the ratio. The second checks a sample with a manually supplied `net_space` flag.
 
@@ -69,11 +77,16 @@ All five use only the Python standard library. No market feed, account or API ke
 | `momentum.py` | Read the score alongside the market context |
 | `check_replay.py` | Check when each observation became available |
 
+**Search** — `python3 scripts/review.py find "W 底"` finds the double bottom in M7. Multiple keywords can appear on different lines within the same section.
+
+**Missing inputs** — In a copy of [the momentum sample](assets/momentum.json), set `overlap` to `null`. The provisional total (`合计`) is 5. The possible range (`可能范围`) is 5–8, spanning two grades (`一般` and `强`). The grade stays unconfirmed (`待核实`).
+
 <details>
 <summary>More commands and tests</summary>
 
 ```sh
 python3 scripts/review.py show M3
+python3 scripts/review.py find "W 底"
 python3 scripts/review.py find 假破 再确认
 python3 scripts/bars.py assets/bars.csv --bounds 40 50
 python3 scripts/momentum.py assets/momentum.json
@@ -87,9 +100,9 @@ The momentum sample scores 8 in a range. Passing the replay check only confirms 
 
 ## What the tests cover
 
-The [behavior checks](tests/acceptance.md) use synthetic charts. The baseline and both skill runs each met all six criteria in the first set. One skill session also identified the expected paths for five more charts without a control group. These checks cannot establish an accuracy gain or predict performance on real screenshots.
+The [v0.5.0 evaluation](tests/acceptance.md) used nine synthetic charts and one written question. All three sessions met all ten criteria. Both sessions using the skill flagged the one-to-two-bar cancellation window in advance. The baseline did not. Each session ran once, and only one model had a matching baseline. These results do not establish an accuracy gain on real charts.
 
-The 63 unit tests cover the software, including fixed sequences for 28 paths. They do not rerun the model evaluations.
+The 74 unit tests cover the software, including fixed sequences for 28 paths. They do not rerun the model evaluations.
 
 ## Seven strategies, one framework and 28 paths
 
